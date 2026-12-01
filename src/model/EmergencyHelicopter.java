@@ -24,7 +24,7 @@ public class EmergencyHelicopter implements EmergencyDeployable {
     /* Explicitly uses the 5 String operations required from the PowerPoint
     / length(), charAt(), substring(), equals(), and + (concatenation)*/
     public static String formatAndValidateTailNumber(String rawTail) {
-        if (rawTail == null || rawTail.isEmpty()) {
+        if (rawTail == null || rawTail.length() == 0) {//could use isEmpty()
             return "4X" + "-" + "UNK"; // + concatenation
         }
 

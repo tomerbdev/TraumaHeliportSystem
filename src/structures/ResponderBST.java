@@ -36,8 +36,11 @@ public class ResponderBST {
         return id1.length() - id2.length();
     }
 
-    // Insert a responder into the BST sorted by responderId
+    //Insert a responder into the BST sorted by responderId
     public void insert(Responder responder) {
+        if (responder == null || responder.getResponderId() == null) {
+            return; // Safely ignore invalid null input instead of crashing
+        }
         root = insertRecursive(root, responder);
     }
 
@@ -46,12 +49,16 @@ public class ResponderBST {
         int cmp = compareIds(responder.getResponderId(), current.responder.getResponderId());
         if (cmp < 0) current.left = insertRecursive(current.left, responder);
         else if (cmp > 0) current.right = insertRecursive(current.right, responder);
-        else current.responder = responder; // Update existing record if duplicate ID is inserted
+        else {
+            System.out.println("  [Notice] Existing responder ID '" + responder.getResponderId() + "' updated.");
+            current.responder = responder;
+        }
         return current;
     }
 
-    // Search for a responder by ID; handles empty tree safely
+    //Search for a responder by ID; handles empty tree and null input safely
     public Responder search(String responderId) {
+        if (responderId == null) return null;
         if (isEmpty()) throw new NoSuchElementException("Responder directory BST is empty. Cannot search.");
         return searchRecursive(root, responderId);
     }

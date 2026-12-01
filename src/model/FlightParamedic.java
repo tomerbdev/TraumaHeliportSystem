@@ -22,12 +22,12 @@ public class FlightParamedic extends Responder {
     public void setPatientsTreatedCount(int patientsTreatedCount){this.patientsTreatedCount=patientsTreatedCount;}
 
     //Domain methods
-    public void recordPaitentTreatment(int count){
+    public void recordPatientTreatment(int count){
         if(count>0) patientsTreatedCount += count;
     }
 
     public boolean canHandleCriticalTrauma(){
-        return traumaCertificationLevel.equalsIgnoreCase("Critical-Care")
+        return traumaCertificationLevel.equals("Critical-Care")
                 && isReadyForDispatch();
     }
 

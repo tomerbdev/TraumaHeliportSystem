@@ -47,7 +47,7 @@ public abstract class Responder implements EmergencyDeployable {
 
     @Override
     public String toString(){
-        return "Responder [" + responderId + "]" +
+        return "Responder [" + responderId + "] " +
                 fullName + " | On Duty: " + onDuty +
                 " | Shift Hours: " + activeShiftHours + "/12";
     }
