@@ -1,73 +1,73 @@
+<div align="center">
+
 # Trauma Heliport & Emergency Dispatch Control System
 
-An object-oriented Java information management system simulating airside, helipad, and ground staging operations for an **Emergency Services & Trauma Heliport Facility** (supporting EMS/Medevac, Fire-Rescue aviation, landing pad safety clearance, and ground ambulance staging bays).
+**An object-oriented Java information management system simulating airside, helipad, and ground staging operations for an Emergency Services & Trauma Heliport Facility.**
+
+![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2027-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Pure%20Java)-2EA44F?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Verification%20Suite-40%2F40%20Passing-brightgreen?style=for-the-badge)
+![Release](https://img.shields.io/badge/Release-v14.0-blue?style=for-the-badge)
+
+</div>
 
 ---
 
-## Project Architecture
+## Overview
+
+The **Trauma Heliport & Emergency Dispatch Control System** coordinates real-time emergency aviation and medical response workflows across four core operational domains:
+
+1. **Airspace & Flight Operations:** Manages inbound Medevac and Heavy Fire helicopters in a FIFO holding queue, enforces duplicate tail-number protection, and clears landings onto weight-rated helipads.
+2. **Landing Pads & 2D Ground Staging Bays:** Tracks helipad occupancy, structural weight thresholds, fire-suppression readiness, and adjacent ambulance/fire-truck staging grids.
+3. **Responder Crew Directory:** Maintains on-duty Flight Paramedics and Fire-Rescue Specialists in a custom Binary Search Tree (BST), enforces 12-hour shift fatigue limits, and computes role-specific hazard payouts polymorphically.
+4. **Radio Communication & Dispatch Logs:** Records chronological tower clearances, arrivals, and departures in a LIFO stack with peek and retract capabilities.
+
+---
+
+## Architecture & Project Structure
+
+The codebase is organized into 6 clean packages (`22` Java source files) with zero external dependencies:
 
 ```text
 src/
 ├── app/
-│   └── Main.java                           # Sub-screen interactive CLI menu & exhaustive test suite
+│   └── Main.java                           # Sub-screen CLI console & unified 40-test verification suite
 ├── exceptions/
-│   ├── HelicopterNotReadyException.java    # Custom exception for aircraft readiness/fuel/duplicate tail checks
-│   ├── PadUnsafeOrOverweightException.java # Custom exception for helipad weight, occupancy & fire-system safety
-│   └── ResponderUnavailableException.java  # Custom exception for crew fatigue, off-duty & duplicate ID checks
+│   ├── HelicopterNotReadyException.java    # Aircraft fuel, maintenance, thermal cam, water & duplicate tail checks
+│   ├── PadUnsafeOrOverweightException.java # Helipad weight limits, occupancy & fire-suppression safety checks
+│   └── ResponderUnavailableException.java  # Crew duty status, 12h fatigue limit & duplicate ID checks
 ├── model/
-│   ├── EmergencyDeployable.java            # Interface for dispatch-ready aircraft and crew
-│   ├── Responder.java                      # Abstract base class for emergency personnel
-│   ├── FlightParamedic.java                # Responder subclass (trauma certification & patient tracking)
-│   ├── FireRescueSpecialist.java           # Responder subclass (hazmat & foam canister deployment)
-│   ├── EmergencyHelicopter.java            # Base aircraft entity (1D scramble array & tail validation)
+│   ├── EmergencyDeployable.java            # Interface contract for dispatch-ready aircraft and personnel
+│   ├── Responder.java                      # Abstract base entity for emergency crew
+│   ├── FlightParamedic.java                # Responder subclass (trauma certification & patient care)
+│   ├── FireRescueSpecialist.java           # Responder subclass (hazmat certification & foam canisters)
+│   ├── EmergencyHelicopter.java            # Base rotary-wing aircraft (1D scramble array & tail formatting)
 │   ├── HeavyFireChopper.java               # Helicopter subclass (water bucket & thermal imaging camera)
-│   ├── LandingPad.java                     # Helipad entity (2D ground staging grid & weight limits)
-│   └── EmergencyMission.java               # Cross-entity mission linking aircraft, responder & pad
+│   ├── LandingPad.java                     # Helipad entity (weight limit, fire system & 2D staging grid)
+│   └── EmergencyMission.java               # Cross-entity mission linking aircraft, responder & landing pad
 ├── service/
-│   └── HeliportOperationsManager.java      # Core controller, polymorphism, interface audit & atomic landing clearance
-└── structures/
-    ├── LandingQueueADT.java                # Interface (ADT) for FIFO airspace holding queue
-    ├── AirspaceLandingQueue.java           # Custom FIFO Queue implementation
-    ├── LogStackADT.java                    # Interface (ADT) for LIFO radio dispatch log stack
-    ├── RadioLogStack.java                  # Custom LIFO Stack implementation
-    ├── FleetListADT.java                   # Interface (ADT) for tarmac helicopter linked list
-    ├── TarmacFleetLinkedList.java          # Custom Singly Linked List implementation
-    ├── ResponderTreeADT.java               # Interface (ADT) for sorted responder directory BST
-    └── ResponderBST.java                   # Custom Binary Search Tree implementation
+│   └── HeliportOperationsManager.java      # Core orchestrator, polymorphic audits & atomic landing clearance
+├── structures/
+│   ├── LandingQueueADT.java                # Explicit public interface (ADT) for FIFO airspace queue
+│   ├── AirspaceLandingQueue.java           # Scratch-built FIFO Queue implementation
+│   ├── LogStackADT.java                    # Explicit public interface (ADT) for LIFO radio log stack
+│   ├── RadioLogStack.java                  # Scratch-built LIFO Stack implementation
+│   ├── FleetListADT.java                   # Explicit public interface (ADT) for tarmac fleet linked list
+│   ├── TarmacFleetLinkedList.java          # Scratch-built Singly Linked List implementation
+│   ├── ResponderTreeADT.java               # Explicit public interface (ADT) for sorted responder BST
+│   └── ResponderBST.java                   # Scratch-built Binary Search Tree implementation
+└── test/
+    └── SystemTestRunner.java               # Standalone test entry point invoking the 40-case suite
 ```
 
 ---
 
-## Core Features & OOP Highlights
+## Core Engineering & OOP Highlights
 
-- **Encapsulation & Defensive Validation:** All entity attributes are `private` with getters/setters that enforce domain invariants (e.g., positive weights/fuel, 0–24 shift hours, non-empty identifiers) and throw `IllegalArgumentException` on invalid input.
+- **Encapsulation & Defensive Validation:** All entity fields are `private` with getters/setters that enforce domain invariants (positive weight/fuel, `0–24` shift hours, water tank bounds, non-empty IDs) and return defensive copies of internal arrays.
 - **Inheritance, Interfaces & Polymorphism:**
-  - `Responder` (abstract) extended by `FlightParamedic` and `FireRescueSpecialist`.
-  - `EmergencyHelicopter` extended by `HeavyFireChopper`.
-  - `EmergencyDeployable` interface implemented by `Responder` and `EmergencyHelicopter`, audited polymorphically via `EmergencyDeployable[]`.
-  - Runtime polymorphism demonstrated via `Responder[] activeShiftRoster` calculating role-specific hazard pay (`calculateHazardPay`).
+  - `Responder` (abstract) extended by `FlightParamedic` and `FireRescueSpecialist`, calculating role-specific hazard pay across `Responder[]`.
+  - `EmergencyHelicopter` extended by `HeavyFireChopper`, overriding pre-dispatch safety checks.
+  - `EmergencyDeployable` interface implemented across both hierarchies and audited polymorphically via `EmergencyDeployable[]`.
 - **1D & 2D Arrays + String Processing:**
-  - **1D Array:** Tracks the last 5 scramble response times per helicopter (`recentScrambleMinutes`) to compute rolling averages.
-  - **2D Array:** Manages ambulance and fire-truck staging zones adjacent to each helipad (`stagingBayGrid`).
-  - **String Validation:** Validates and formats tail numbers (`4X-XXX`) using `length()`, `charAt()`, `substring()`, `equals()`, and `+` concatenation.
-- **Custom Data Structures (Built from Scratch Behind ADT Interfaces):**
-  - **Queue (`LandingQueueADT` / `AirspaceLandingQueue`):** Processes inbound helicopters in FIFO arrival order and prevents duplicate active tail numbers.
-  - **Stack (`LogStackADT` / `RadioLogStack`):** Records live radio/dispatch events in LIFO order with peek and retract/pop support.
-  - **Linked List (`FleetListADT` / `TarmacFleetLinkedList`):** Manages dynamic aircraft additions, searches, and departures on the tarmac.
-  - **Binary Search Tree (`ResponderTreeADT` / `ResponderBST`):** Stores emergency personnel keyed by ID for fast lookup, duplicate ID prevention, and in-order sorted rosters.
-- **Custom Exceptions & Atomic State Integrity:**
-  - Handles built-in exceptions (`NumberFormatException`, `IllegalArgumentException`, `NoSuchElementException`) alongside three custom domain exceptions (`PadUnsafeOrOverweightException`, `HelicopterNotReadyException`, `ResponderUnavailableException`).
-  - Combined landing clearance (`clearNextChopperToLand`) validates pad occupancy, fire-suppression status, aircraft weight limits, and crew shift limits *before* mutating system state.
-
----
-
-## How to Run
-
-1. Open the project in **IntelliJ IDEA** (JDK 27).
-2. Run `src/app/Main.java`.
-3. Navigate the **Main Dispatch Console (`0–5`)**:
-  - **1:** Airspace & Flight Operations (Queue, Tarmac Linked List, Combined Landing Clearance, Launch)
-  - **2:** Landing Pads & 2D Staging Bays
-  - **3:** Responder Crew Directory (BST In-Order/Search/Insert, Polymorphic Hazard Pay, Interface Readiness Audit)
-  - **4:** Radio Communication Logs (Stack View/Peek/Pop)
-  - **5:** Run Full Automated Verification Suite (`[G1a]–[G6]` Good Scenarios & `[B1a]–[B10]` Bad/Edge Scenarios)
+  - **1D Array (`recentScrambleMinutes`):** Maintains a rolling 5-mission
