@@ -4,7 +4,7 @@ import exceptions.ResponderUnavailableException;
 import model.Responder;
 import java.util.NoSuchElementException;
 
-public class ResponderBST {
+public class ResponderBST implements ResponderTreeADT {
 
     private static class TreeNode {
         private Responder responder;

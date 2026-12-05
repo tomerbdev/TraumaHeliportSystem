@@ -3,7 +3,7 @@ package structures;
 import model.EmergencyHelicopter;
 import java.util.NoSuchElementException;
 
-public class TarmacFleetLinkedList {
+public class TarmacFleetLinkedList implements FleetListADT {
 
     private static class Node {
         private EmergencyHelicopter helicopter;

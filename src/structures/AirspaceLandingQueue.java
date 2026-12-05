@@ -3,7 +3,7 @@ package structures;
 import model.EmergencyHelicopter;
 import java.util.NoSuchElementException;
 
-public class AirspaceLandingQueue {
+public class AirspaceLandingQueue implements LandingQueueADT {
 
     private static class Node {
         private EmergencyHelicopter helicopter;
@@ -25,9 +25,13 @@ public class AirspaceLandingQueue {
         size = 0;
     }
 
+    @Override
     public boolean isEmpty() { return front == null; }
+
+    @Override
     public int getSize() { return size; }
 
+    @Override
     public void enqueue(EmergencyHelicopter helicopter) {
         if (helicopter == null) {
             throw new IllegalArgumentException("Cannot enqueue null helicopter.");
@@ -43,6 +47,7 @@ public class AirspaceLandingQueue {
         size++;
     }
 
+    @Override
     public EmergencyHelicopter dequeue() {
         if (isEmpty()) throw new NoSuchElementException("Airspace landing queue is empty. No helicopters waiting.");
         EmergencyHelicopter nextChopper = front.helicopter;
@@ -52,11 +57,26 @@ public class AirspaceLandingQueue {
         return nextChopper;
     }
 
+    @Override
     public EmergencyHelicopter peek() {
         if (isEmpty()) throw new NoSuchElementException("Airspace landing queue is empty. No helicopter at front.");
         return this.front.helicopter;
     }
 
+    @Override
+    public boolean containsTailNumber(String tailNumber) {
+        if (isEmpty() || tailNumber == null) return false;
+        Node current = front;
+        while (current != null) {
+            if (current.helicopter.getTailNumber().equals(tailNumber)) {
+                return true;
+            }
+            current = current.next;
+        }
+        return false;
+    }
+
+    @Override
     public void printQueue() {
         if (isEmpty()) {
             System.out.println("  [Airspace Landing Queue is empty]");

@@ -2,7 +2,7 @@ package structures;
 
 import java.util.NoSuchElementException;
 
-public class RadioLogStack {
+public class RadioLogStack implements LogStackADT {
 
     private static class Node {
         private String logEntry;
