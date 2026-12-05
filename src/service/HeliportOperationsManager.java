@@ -12,16 +12,20 @@ import model.HeavyFireChopper;
 import model.LandingPad;
 import model.Responder;
 import structures.AirspaceLandingQueue;
+import structures.FleetListADT;
+import structures.LandingQueueADT;
+import structures.LogStackADT;
 import structures.RadioLogStack;
 import structures.ResponderBST;
+import structures.ResponderTreeADT;
 import structures.TarmacFleetLinkedList;
 
 public class HeliportOperationsManager {
 
-    private AirspaceLandingQueue landingQueue;
-    private RadioLogStack radioLogStack;
-    private TarmacFleetLinkedList tarmacFleet;
-    private ResponderBST responderDirectory;
+    private LandingQueueADT landingQueue;
+    private LogStackADT radioLogStack;
+    private FleetListADT tarmacFleet;
+    private ResponderTreeADT responderDirectory;
     private LandingPad[] landingPads;
     private Responder[] activeShiftRoster;
     private EmergencyMission[] activeMissions;
@@ -78,10 +82,10 @@ public class HeliportOperationsManager {
         }
     }
 
-    public AirspaceLandingQueue getLandingQueue() { return landingQueue; }
-    public RadioLogStack getRadioLogStack() { return radioLogStack; }
-    public TarmacFleetLinkedList getTarmacFleet() { return tarmacFleet; }
-    public ResponderBST getResponderDirectory() { return responderDirectory; }
+    public LandingQueueADT getLandingQueue() { return landingQueue; }
+    public LogStackADT getRadioLogStack() { return radioLogStack; }
+    public FleetListADT getTarmacFleet() { return tarmacFleet; }
+    public ResponderTreeADT getResponderDirectory() { return responderDirectory; }
     public LandingPad[] getLandingPads() { return landingPads.clone(); }
 
     public LandingPad findPadById(String padId) {
@@ -91,6 +95,20 @@ public class HeliportOperationsManager {
             if (pad != null && pad.getPadId().equals(cleanId)) return pad;
         }
         return null;
+    }
+
+    public void registerInboundHelicopter(EmergencyHelicopter chopper) throws HelicopterNotReadyException {
+        if (chopper == null) {
+            throw new IllegalArgumentException("Helicopter cannot be null.");
+        }
+        String tail = chopper.getTailNumber();
+        if (landingQueue.containsTailNumber(tail) || tarmacFleet.searchByTailNumber(tail) != null) {
+            throw new HelicopterNotReadyException(
+                    "Duplicate Tail Number rejected: " + tail + " is already active in airspace or on the tarmac."
+            );
+        }
+        landingQueue.enqueue(chopper);
+        radioLogStack.push("INBOUND: " + tail + " (" + chopper.getWeightTons() + "t) entered airspace holding queue.");
     }
 
     public void calculateAndDisplayShiftHazardPay(int missionMinutes) {
