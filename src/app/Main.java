@@ -121,8 +121,7 @@ public class Main {
                     } else {
                         chopper = new EmergencyHelicopter(tail, agency, weight, fuel, maint);
                     }
-                    manager.getLandingQueue().enqueue(chopper);
-                    manager.getRadioLogStack().push("INBOUND: " + chopper.getTailNumber() + " entered airspace queue.");
+                    manager.registerInboundHelicopter(chopper);
                     System.out.println("[OK] Added to queue: " + chopper);
                     break;
                 }
@@ -328,7 +327,12 @@ public class Main {
         try {
             FlightParamedic goodMed = new FlightParamedic("R-200", "Yael Gal", 2, true, "Critical-Care", 5);
             goodMed.recordPatientTreatment(2);
-            System.out.println("[G1 PASS] Valid Responder & treatment update: " + goodMed);
+            System.out.println("[G1a PASS] Valid Responder & treatment update: " + goodMed);
+
+            FireRescueSpecialist fireSpec = (FireRescueSpecialist) testMgr.getResponderDirectory().search("R-101");
+            boolean deployed = fireSpec.deployFoamCanister();
+            System.out.println("[G1b PASS] FireRescueSpecialist deployed foam canister=" + deployed +
+                    " (remaining=" + fireSpec.getFoamCanistersAvailable() + ")");
 
             LandingPad north = testMgr.findPadById("PAD-NORTH");
             boolean assigned = north.assignGroundUnitToBay("AMB-999");
@@ -454,6 +458,12 @@ public class Main {
         smallPad.assignGroundUnitToBay("UNIT-1");
         boolean overflowAssign = smallPad.assignGroundUnitToBay("UNIT-2");
         System.out.println("[B9 PASS] Full 2D Grid rejected overflow safely (returned " + overflowAssign + ").");
+
+        try {
+            badMgr.registerInboundHelicopter(new EmergencyHelicopter("4X-MDA", "EMS", 2.8, 400, 15));
+        } catch (HelicopterNotReadyException e) {
+            System.out.println("[B10 PASS] Duplicate active tail number rejected: " + e.getMessage());
+        }
 
         System.out.println("\n=== VERIFICATION SUITE COMPLETE ===");
     }
