@@ -22,10 +22,25 @@ public class EmergencyHelicopter implements EmergencyDeployable {
     }
 
     public static String formatAndValidateTailNumber(String rawTail) {
-        if (rawTail == null || rawTail.trim().length() == 0) {
+        if (rawTail == null) {
             throw new IllegalArgumentException("Tail number cannot be null or empty.");
         }
-        String clean = rawTail.trim().toUpperCase();
+
+        // Remove spaces and convert lowercase letters to uppercase using only Presentation 4 methods
+        String clean = "";
+        for (int i = 0; i < rawTail.length(); i++) {
+            char ch = rawTail.charAt(i);
+            if (ch != ' ') {
+                if (ch >= 'a' && ch <= 'z') {
+                    ch = (char) (ch - ('a' - 'A'));
+                }
+                clean = clean + ch;
+            }
+        }
+
+        if (clean.length() == 0) {
+            throw new IllegalArgumentException("Tail number cannot be null or empty.");
+        }
 
         if (clean.length() == 6 && clean.charAt(2) == '-') {
             String prefix = clean.substring(0, 2);

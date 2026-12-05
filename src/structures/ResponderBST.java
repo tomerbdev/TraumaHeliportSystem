@@ -19,6 +19,8 @@ public class ResponderBST implements ResponderTreeADT {
     private TreeNode root;
 
     public ResponderBST() { root = null; }
+
+    @Override
     public boolean isEmpty() { return root == null; }
 
     private int compareIds(String id1, String id2) {
@@ -31,6 +33,7 @@ public class ResponderBST implements ResponderTreeADT {
         return id1.length() - id2.length();
     }
 
+    @Override
     public void insert(Responder responder) throws ResponderUnavailableException {
         if (responder == null || responder.getResponderId() == null) {
             throw new IllegalArgumentException("Cannot insert null responder into BST.");
@@ -51,6 +54,7 @@ public class ResponderBST implements ResponderTreeADT {
         return current;
     }
 
+    @Override
     public Responder search(String responderId) {
         if (responderId == null || responderId.trim().isEmpty()) {
             throw new IllegalArgumentException("Search ID cannot be empty.");
@@ -69,6 +73,7 @@ public class ResponderBST implements ResponderTreeADT {
         else return searchRecursive(current.right, responderId);
     }
 
+    @Override
     public void printInOrder() {
         if (isEmpty()) {
             System.out.println("  [Responder BST is empty]");

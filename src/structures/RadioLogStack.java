@@ -22,9 +22,13 @@ public class RadioLogStack implements LogStackADT {
         size = 0;
     }
 
+    @Override
     public boolean isEmpty() { return this.top == null; }
+
+    @Override
     public int getSize() { return this.size; }
 
+    @Override
     public void push(String logEntry) {
         if (logEntry == null || logEntry.trim().isEmpty()) {
             throw new IllegalArgumentException("Radio log entry cannot be null or empty.");
@@ -35,6 +39,7 @@ public class RadioLogStack implements LogStackADT {
         this.size++;
     }
 
+    @Override
     public String pop() {
         if (isEmpty()) throw new NoSuchElementException("Radio log stack is empty. Nothing to pop.");
         String removed = top.logEntry;
@@ -43,11 +48,13 @@ public class RadioLogStack implements LogStackADT {
         return removed;
     }
 
+    @Override
     public String peek() {
         if (isEmpty()) throw new NoSuchElementException("Radio log stack is empty. Nothing to peek.");
         return top.logEntry;
     }
 
+    @Override
     public void printAllLogs() {
         if (isEmpty()) {
             System.out.println("  [Radio Log Stack is currently empty]");
