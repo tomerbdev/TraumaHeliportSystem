@@ -25,11 +25,13 @@ public class AirspaceLandingQueue {
         size = 0;
     }
 
-    public boolean isEmpty() {return front == null;}
-    public int getSize() {return size;}
+    public boolean isEmpty() { return front == null; }
+    public int getSize() { return size; }
 
-    // Add an inbound helicopter to the back of the landing queue
     public void enqueue(EmergencyHelicopter helicopter) {
+        if (helicopter == null) {
+            throw new IllegalArgumentException("Cannot enqueue null helicopter.");
+        }
         Node newNode = new Node(helicopter);
         if (isEmpty()) {
             front = newNode;
@@ -41,7 +43,6 @@ public class AirspaceLandingQueue {
         size++;
     }
 
-    // Remove and return the next helicopter cleared to land; handles empty queue
     public EmergencyHelicopter dequeue() {
         if (isEmpty()) throw new NoSuchElementException("Airspace landing queue is empty. No helicopters waiting.");
         EmergencyHelicopter nextChopper = front.helicopter;
@@ -51,7 +52,6 @@ public class AirspaceLandingQueue {
         return nextChopper;
     }
 
-    // View the next helicopter in line without removing it; handles empty queue
     public EmergencyHelicopter peek() {
         if (isEmpty()) throw new NoSuchElementException("Airspace landing queue is empty. No helicopter at front.");
         return this.front.helicopter;

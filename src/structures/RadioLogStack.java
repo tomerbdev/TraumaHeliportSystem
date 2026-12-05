@@ -14,37 +14,35 @@ public class RadioLogStack {
         }
     }
 
-    //fields
     private Node top;
     private int size;
 
-    //empty ctor
     public RadioLogStack() {
         top = null;
         size = 0;
     }
 
-    public boolean isEmpty() {return this.top == null;}
-    public int getSize() {return this.size;}
+    public boolean isEmpty() { return this.top == null; }
+    public int getSize() { return this.size; }
 
-    // Push a new radio log onto the top of the stack
     public void push(String logEntry) {
+        if (logEntry == null || logEntry.trim().isEmpty()) {
+            throw new IllegalArgumentException("Radio log entry cannot be null or empty.");
+        }
         Node newNode = new Node(logEntry);
         newNode.next = this.top;
         this.top = newNode;
         this.size++;
     }
 
-    // Pop and return the most recent log entry; handles empty stack safely
     public String pop() {
-        if (isEmpty())throw new NoSuchElementException("Radio log stack is empty. Nothing to pop.");
+        if (isEmpty()) throw new NoSuchElementException("Radio log stack is empty. Nothing to pop.");
         String removed = top.logEntry;
         top = top.next;
         size--;
         return removed;
     }
 
-    // Peek at the top log entry without removing it; handles empty stack safely
     public String peek() {
         if (isEmpty()) throw new NoSuchElementException("Radio log stack is empty. Nothing to peek.");
         return top.logEntry;

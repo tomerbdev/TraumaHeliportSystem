@@ -15,26 +15,21 @@ public class TarmacFleetLinkedList {
         }
     }
 
-    //fields
     private Node head;
     private int size;
 
-    //empty ctor
     public TarmacFleetLinkedList() {
         head = null;
         size = 0;
     }
 
-    //getters
-    public boolean isEmpty() {
-        return head == null;
-    }
-    public int getSize() {
-        return size;
-    }
+    public boolean isEmpty() { return head == null; }
+    public int getSize() { return size; }
 
-    // Add a helicopter to the tarmac list
     public void add(EmergencyHelicopter helicopter) {
+        if (helicopter == null) {
+            throw new IllegalArgumentException("Cannot add null helicopter to tarmac fleet.");
+        }
         Node newNode = new Node(helicopter);
         if (isEmpty()) head = newNode;
         else {
@@ -45,7 +40,6 @@ public class TarmacFleetLinkedList {
         size++;
     }
 
-    // Search for a helicopter by tail number (returns null if not found)
     public EmergencyHelicopter searchByTailNumber(String tailNumber) {
         if (isEmpty() || tailNumber == null) return null;
         Node current = head;
@@ -57,7 +51,6 @@ public class TarmacFleetLinkedList {
         return null;
     }
 
-    // Remove a helicopter by tail number when it departs; handles empty list
     public EmergencyHelicopter removeByTailNumber(String tailNumber) {
         if (isEmpty())
             throw new NoSuchElementException("Tarmac fleet list is empty. Cannot remove helicopter.");
@@ -78,7 +71,7 @@ public class TarmacFleetLinkedList {
             }
             current = current.next;
         }
-        return null; // Not found in list
+        return null;
     }
 
     public void printAllHelicopters() {
