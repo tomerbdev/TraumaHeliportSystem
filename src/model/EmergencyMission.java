@@ -2,34 +2,47 @@ package model;
 
 public class EmergencyMission {
 
-    //fields
     private String missionId;
-    private String incidentType; // e.g., "MEDEVAC", "HIGH-RISE-FIRE"
+    private String incidentType;
     private EmergencyHelicopter helicopter;
     private Responder leadResponder;
     private LandingPad assignedPad;
     private boolean active;
 
-    //Ctor (assuming valid input)
     public EmergencyMission(String missionId, String incidentType, EmergencyHelicopter helicopter,
                             Responder leadResponder, LandingPad assignedPad) {
-        this.missionId = missionId;
-        this.incidentType = incidentType;
+        setMissionId(missionId);
+        setIncidentType(incidentType);
+        if (helicopter == null || leadResponder == null || assignedPad == null) {
+            throw new IllegalArgumentException("Mission requires non-null helicopter, responder, and landing pad.");
+        }
         this.helicopter = helicopter;
         this.leadResponder = leadResponder;
         this.assignedPad = assignedPad;
         this.active = true;
     }
 
-    //Getters and Setters (assuming valid input)
-    public String getMissionId() {return missionId;}
-    public String getIncidentType() {return incidentType;}
-    public EmergencyHelicopter getHelicopter() {return helicopter;}
-    public Responder getLeadResponder() {return leadResponder;}
-    public LandingPad getAssignedPad() {return assignedPad;}
-    public boolean isActive() {return active;}
+    public String getMissionId() { return missionId; }
+    public void setMissionId(String missionId) {
+        if (missionId == null || missionId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Mission ID cannot be empty.");
+        }
+        this.missionId = missionId.trim().toUpperCase();
+    }
 
-    // Multi-object domain methods
+    public String getIncidentType() { return incidentType; }
+    public void setIncidentType(String incidentType) {
+        if (incidentType == null || incidentType.trim().isEmpty()) {
+            throw new IllegalArgumentException("Incident type cannot be empty.");
+        }
+        this.incidentType = incidentType.trim().toUpperCase();
+    }
+
+    public EmergencyHelicopter getHelicopter() { return helicopter; }
+    public Responder getLeadResponder() { return leadResponder; }
+    public LandingPad getAssignedPad() { return assignedPad; }
+    public boolean isActive() { return active; }
+
     public void closeMission(int durationMinutes, double fuelConsumed, int scrambleMinutes) {
         if (!this.active) return;
         int flightHours = Math.max(1, durationMinutes / 60);

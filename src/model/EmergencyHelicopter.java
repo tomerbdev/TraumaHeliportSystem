@@ -1,69 +1,92 @@
 package model;
 
+import exceptions.HelicopterNotReadyException;
+
 public class EmergencyHelicopter implements EmergencyDeployable {
 
-    //fields
     private String tailNumber;
-    private String agencyName; // e.g., "MDA-EMS", "FIRE-RESCUE"
+    private String agencyName;
     private double weightTons;
     private double fuelLiters;
     private int hoursUntilMaintenance;
-    private int[] recentScrambleMinutes; // 1D Array: last 5 scramble response times
+    private int[] recentScrambleMinutes;
 
-    //Ctor (assuming valid input)
     public EmergencyHelicopter(String tailNumber, String agencyName, double weightTons,
                                double fuelLiters, int hoursUntilMaintenance) {
-        this.tailNumber = formatAndValidateTailNumber(tailNumber);
-        this.agencyName = agencyName;
-        this.weightTons = weightTons;
-        this.fuelLiters = fuelLiters;
-        this.hoursUntilMaintenance = hoursUntilMaintenance;
+        setTailNumber(tailNumber);
+        setAgencyName(agencyName);
+        setWeightTons(weightTons);
+        setFuelLiters(fuelLiters);
+        setHoursUntilMaintenance(hoursUntilMaintenance);
         this.recentScrambleMinutes = new int[5];
     }
 
-    /* Explicitly uses the 5 String operations required from the PowerPoint
-    / length(), charAt(), substring(), equals(), and + (concatenation)*/
     public static String formatAndValidateTailNumber(String rawTail) {
-        if (rawTail == null || rawTail.length() == 0) {//could use isEmpty()
-            return "4X" + "-" + "UNK"; // + concatenation
+        if (rawTail == null || rawTail.trim().length() == 0) {
+            throw new IllegalArgumentException("Tail number cannot be null or empty.");
         }
+        String clean = rawTail.trim().toUpperCase();
 
-        // Check if already formatted like "4X-BHA" (length 6, '-' at charAt(2), prefix "4X")
-        if (rawTail.length() == 6 && rawTail.charAt(2) == '-') {
-            String prefix = rawTail.substring(0, 2);
-            String suffix = rawTail.substring(3, 6);
+        if (clean.length() == 6 && clean.charAt(2) == '-') {
+            String prefix = clean.substring(0, 2);
+            String suffix = clean.substring(3, 6);
             if (prefix.equals("4X") && suffix.length() == 3) {
                 return prefix + "-" + suffix;
             }
         }
 
-        // Otherwise build a valid "4X-XXX" tail number using substring, charAt, and +
-        if (rawTail.length() >= 3) {
-            String cleanCode = "" + rawTail.charAt(0) +
-                    rawTail.charAt(1) + rawTail.charAt(2);
+        if (clean.length() >= 3) {
+            String cleanCode = "" + clean.charAt(0) + clean.charAt(1) + clean.charAt(2);
             return "4X-" + cleanCode;
         }
 
-        return "4X-" + rawTail;
+        return "4X-" + clean;
     }
 
-    //Getters and Setters (assuming valid input)
-    public String getTailNumber() {return tailNumber;}
-    public void setTailNumber(String tailNumber) {this.tailNumber = formatAndValidateTailNumber(tailNumber);}
-    public String getAgencyName() {return agencyName;}
-    public void setAgencyName(String agencyName) {this.agencyName = agencyName;}
-    public double getWeightTons() {return weightTons;}
-    public void setWeightTons(double weightTons) {this.weightTons = weightTons;}
-    public double getFuelLiters() {return fuelLiters;}
-    public void setFuelLiters(double fuelLiters) {this.fuelLiters = fuelLiters;}
-    public int getHoursUntilMaintenance() {return hoursUntilMaintenance;}
-    public void setHoursUntilMaintenance(int hoursUntilMaintenance) {this.hoursUntilMaintenance = hoursUntilMaintenance;}
-    public int[] getRecentScrambleMinutes() {return recentScrambleMinutes;}
+    public String getTailNumber() { return tailNumber; }
+    public void setTailNumber(String tailNumber) {
+        this.tailNumber = formatAndValidateTailNumber(tailNumber);
+    }
 
-    // 1D Array functional method 1: shift old logs and record latest scramble time
+    public String getAgencyName() { return agencyName; }
+    public void setAgencyName(String agencyName) {
+        if (agencyName == null || agencyName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Agency name cannot be empty.");
+        }
+        this.agencyName = agencyName.trim();
+    }
+
+    public double getWeightTons() { return weightTons; }
+    public void setWeightTons(double weightTons) {
+        if (weightTons <= 0 || weightTons > 25.0) {
+            throw new IllegalArgumentException("Helicopter weight must be between 0.1 and 25.0 tons.");
+        }
+        this.weightTons = weightTons;
+    }
+
+    public double getFuelLiters() { return fuelLiters; }
+    public void setFuelLiters(double fuelLiters) {
+        if (fuelLiters < 0) {
+            throw new IllegalArgumentException("Fuel liters cannot be negative.");
+        }
+        this.fuelLiters = fuelLiters;
+    }
+
+    public int getHoursUntilMaintenance() { return hoursUntilMaintenance; }
+    public void setHoursUntilMaintenance(int hoursUntilMaintenance) {
+        if (hoursUntilMaintenance < 0) {
+            throw new IllegalArgumentException("Hours until maintenance cannot be negative.");
+        }
+        this.hoursUntilMaintenance = hoursUntilMaintenance;
+    }
+
+    public int[] getRecentScrambleMinutes() {
+        return recentScrambleMinutes.clone();
+    }
+
     public void recordScrambleTime(int minutes) {
         if (minutes <= 0) {
-            return;
+            throw new IllegalArgumentException("Scramble response time must be greater than 0 minutes.");
         }
         for (int i = 0; i < recentScrambleMinutes.length - 1; i++) {
             recentScrambleMinutes[i] = recentScrambleMinutes[i + 1];
@@ -71,7 +94,6 @@ public class EmergencyHelicopter implements EmergencyDeployable {
         recentScrambleMinutes[recentScrambleMinutes.length - 1] = minutes;
     }
 
-    // 1D Array functional method 2: calculate average from non-zero entries
     public double calculateAverageScrambleTime() {
         int sum = 0, count = 0;
         for (int time : recentScrambleMinutes) {
@@ -83,16 +105,19 @@ public class EmergencyHelicopter implements EmergencyDeployable {
         return count == 0 ? 0.0 : (double) sum / count;
     }
 
-    //Domain methods
     public void completeFlightLeg(double fuelUsed, int flightHours) {
-        if (fuelUsed > 0)
-            fuelLiters = Math.max(0, fuelLiters - fuelUsed);
-        if (flightHours > 0)
-            hoursUntilMaintenance = Math.max(0, hoursUntilMaintenance - flightHours);
+        if (fuelUsed < 0 || flightHours < 0) {
+            throw new IllegalArgumentException("Fuel used and flight hours cannot be negative.");
+        }
+        fuelLiters = Math.max(0, fuelLiters - fuelUsed);
+        hoursUntilMaintenance = Math.max(0, hoursUntilMaintenance - flightHours);
     }
 
     public void refuel(double liters) {
-        if (liters > 0) fuelLiters += liters;
+        if (liters <= 0) {
+            throw new IllegalArgumentException("Refuel amount must be greater than 0 liters.");
+        }
+        fuelLiters += liters;
     }
 
     @Override
@@ -101,7 +126,19 @@ public class EmergencyHelicopter implements EmergencyDeployable {
     }
 
     @Override
-    public String getCallSignOrId() {return tailNumber;}
+    public String getCallSignOrId() { return tailNumber; }
+
+    @Override
+    public String getOperationalStatusSummary() {
+        return tailNumber + " | Fuel: " + fuelLiters + "L (min 150L) | Maint: " + hoursUntilMaintenance + "h";
+    }
+
+    @Override
+    public void performPreDispatchCheck() throws HelicopterNotReadyException {
+        if (!isReadyForDispatch()) {
+            throw new HelicopterNotReadyException();
+        }
+    }
 
     @Override
     public String toString() {

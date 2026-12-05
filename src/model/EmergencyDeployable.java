@@ -1,6 +1,8 @@
 package model;
 
 public interface EmergencyDeployable {
-    boolean isReadyForDispatch();
-    String getCallSignOrId();
+   public boolean isReadyForDispatch();
+   public String getCallSignOrId();
+   public String getOperationalStatusSummary();
+   public void performPreDispatchCheck() throws Exception;
 }

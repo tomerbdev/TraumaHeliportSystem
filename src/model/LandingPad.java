@@ -2,19 +2,20 @@ package model;
 
 public class LandingPad {
 
-    //fields
     private String padId;
     private double maxWeightLimitTons;
     private boolean fireSuppressionArmed;
     private boolean occupied;
     private String currentHelicopterTail;
-    private String[][] stagingBayGrid; // 2D Array: rows = zones, cols = ambulance/fire bays
+    private String[][] stagingBayGrid;
 
-    //Ctor (assuming valid input)
     public LandingPad(String padId, double maxWeightLimitTons, boolean fireSuppressionArmed, int rows, int cols) {
-        this.padId = padId;
-        this.maxWeightLimitTons = maxWeightLimitTons;
-        this.fireSuppressionArmed = fireSuppressionArmed;
+        setPadId(padId);
+        setMaxWeightLimitTons(maxWeightLimitTons);
+        setFireSuppressionArmed(fireSuppressionArmed);
+        if (rows <= 0 || cols <= 0) {
+            throw new IllegalArgumentException("Staging grid rows and columns must be greater than 0.");
+        }
         this.occupied = false;
         this.currentHelicopterTail = "NONE";
         this.stagingBayGrid = new String[rows][cols];
@@ -29,25 +30,39 @@ public class LandingPad {
         }
     }
 
-    //Getters and Setters (assuming valid input)
-    public String getPadId() {return padId;}
-    public void setPadId(String padId) {this.padId = padId;}
-    public double getMaxWeightLimitTons() {return maxWeightLimitTons;}
-    public void setMaxWeightLimitTons(double maxWeightLimitTons) {this.maxWeightLimitTons = maxWeightLimitTons;}
-    public boolean isFireSuppressionArmed() {return fireSuppressionArmed;}
-    public void setFireSuppressionArmed(boolean fireSuppressionArmed) {this.fireSuppressionArmed = fireSuppressionArmed;}
-    public boolean isOccupied() {return occupied;}
-    public String getCurrentHelicopterTail() {return currentHelicopterTail;}
-
-    //Domain methods
-    public boolean assignGroundUnitToBay(String unitCode) {
-        if (unitCode == null || unitCode.length() == 0) {
-            return false;
+    public String getPadId() { return padId; }
+    public void setPadId(String padId) {
+        if (padId == null || padId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Pad ID cannot be null or empty.");
         }
+        this.padId = padId.trim().toUpperCase();
+    }
+
+    public double getMaxWeightLimitTons() { return maxWeightLimitTons; }
+    public void setMaxWeightLimitTons(double maxWeightLimitTons) {
+        if (maxWeightLimitTons <= 0) {
+            throw new IllegalArgumentException("Max weight limit must be greater than 0 tons.");
+        }
+        this.maxWeightLimitTons = maxWeightLimitTons;
+    }
+
+    public boolean isFireSuppressionArmed() { return fireSuppressionArmed; }
+    public void setFireSuppressionArmed(boolean fireSuppressionArmed) {
+        this.fireSuppressionArmed = fireSuppressionArmed;
+    }
+
+    public boolean isOccupied() { return occupied; }
+    public String getCurrentHelicopterTail() { return currentHelicopterTail; }
+
+    public boolean assignGroundUnitToBay(String unitCode) {
+        if (unitCode == null || unitCode.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ground unit callsign cannot be empty.");
+        }
+        String cleanUnit = unitCode.trim().toUpperCase();
         for (int r = 0; r < stagingBayGrid.length; r++) {
             for (int c = 0; c < stagingBayGrid[r].length; c++) {
                 if ("EMPTY".equals(stagingBayGrid[r][c])) {
-                    stagingBayGrid[r][c] = unitCode;
+                    stagingBayGrid[r][c] = cleanUnit;
                     return true;
                 }
             }
@@ -56,12 +71,13 @@ public class LandingPad {
     }
 
     public boolean releaseGroundUnit(String unitCode) {
-        if (unitCode == null) {
-            return false;
+        if (unitCode == null || unitCode.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ground unit callsign cannot be empty.");
         }
+        String cleanUnit = unitCode.trim().toUpperCase();
         for (int r = 0; r < stagingBayGrid.length; r++) {
             for (int c = 0; c < stagingBayGrid[r].length; c++) {
-                if (stagingBayGrid[r][c].equals(unitCode)) {
+                if (stagingBayGrid[r][c].equals(cleanUnit)) {
                     stagingBayGrid[r][c] = "EMPTY";
                     return true;
                 }
