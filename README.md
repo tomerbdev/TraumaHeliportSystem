@@ -4,10 +4,9 @@
 
 **An object-oriented Java information management system simulating airside, helipad, and ground staging operations for an Emergency Services & Trauma Heliport Facility.**
 
-![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2027-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Pure%20Java)-2EA44F?style=for-the-badge)
-![Tests](https://img.shields.io/badge/Verification%20Suite-40%2F40%20Passing-brightgreen?style=for-the-badge)
-![Release](https://img.shields.io/badge/Release-v14.0-blue?style=for-the-badge)
+![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2027-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Pure%20Java)-2EA44F?style=flat-square)
+![Tests](https://img.shields.io/badge/Verification%20Suite-40%2F40%20Passing-brightgreen?style=flat-square)
 
 </div>
 
@@ -72,8 +71,8 @@ src/
 - **1D & 2D Arrays + String Processing:**
   - **1D Array (`recentScrambleMinutes`):** Maintains a rolling 5-mission window per helicopter to compute average scramble response times.
   - **2D Array (`stagingBayGrid`):** Models ground ambulance and fire-truck staging bays adjacent to each helipad.
-  - **String Processing:** Validates and normalizes `4X-XXX` tail numbers using `length()`, `charAt()`, `substring()`, `equals()`, and `+` concatenation.
-- **Custom Data Structures Behind ADT Interfaces:** All four required structures (FIFO Queue, LIFO Stack, Singly Linked List, and Binary Search Tree) are built from scratch without `java.util` collections and programmed against explicit `public` ADT interfaces (`LandingQueueADT`, `LogStackADT`, `FleetListADT`, `ResponderTreeADT`).
+  - **String Processing:** Validates and normalizes `4X-XXX` tail numbers using strict character-level parsing (`length()`, `charAt()`, `substring()`).
+- **Custom Data Structures Behind ADT Interfaces:** All four core structures (FIFO Queue, LIFO Stack, Singly Linked List, and Binary Search Tree) are built from scratch without `java.util` collections and programmed against explicit `public` ADT interfaces (`LandingQueueADT`, `LogStackADT`, `FleetListADT`, `ResponderTreeADT`).
 - **Atomic State Integrity:** Multi-entity operations such as `clearNextChopperToLand(...)` validate all preconditions (queue availability, pad existence, occupancy, fire-suppression status, weight limit, and responder readiness) *before* mutating any system state.
 
 ---
@@ -88,18 +87,16 @@ src/
 
 ```bash
 # 1. Clone the repository
-git clone <your-repo-url>
-cd <your-repo-folder>
+git clone [https://github.com/tomerbdev/Trauma-Heliport-Dispatch.git](https://github.com/tomerbdev/Trauma-Heliport-Dispatch.git)
+cd Trauma-Heliport-Dispatch
 
 # 2. Compile all source files into out/
 mkdir -p out
-javac -d out $(find src -name "*.java")
+javac -d out -sourcepath src src/app/Main.java src/test/SystemTestRunner.java
 
 # 3. Launch the interactive CLI application
 java -cp out app.Main
 ```
-
-*(On Windows PowerShell, replace `$(find src -name "*.java")` with `(Get-ChildItem -Recurse -Filter *.java src).FullName`.)*
 
 ### Run the Automated 40-Test Verification Suite
 
